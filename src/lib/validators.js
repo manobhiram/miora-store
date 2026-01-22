@@ -53,8 +53,14 @@ export const createProductSchema = z.object({
   category: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid category ID'),
   sku: z.string().min(1, 'SKU is required').max(50),
   stock: z.number().int().min(0, 'Stock cannot be negative'),
-  mainImage: z.string().min(1, 'Main image is required').url('Main image must be a valid URL'),
-  images: z.array(z.string().url()).max(8).optional(),
+  mainImage: z.string().min(1, 'Main image is required').refine(
+    (val) => val.startsWith('/') || val.startsWith('http://') || val.startsWith('https://'),
+    'Main image must be a valid URL or path'
+  ),
+  images: z.array(z.string().refine(
+    (val) => val.startsWith('/') || val.startsWith('http://') || val.startsWith('https://'),
+    'Images must be valid URLs or paths'
+  )).max(8).optional(),
   material: z.string().max(100).optional(),
   color: z.string().max(50).optional(),
   dimensions: z.object({
@@ -85,8 +91,14 @@ export const updateProductSchema = z.object({
   category: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid category ID').optional(),
   sku: z.string().min(1, 'SKU is required').max(50).optional(),
   stock: z.number().int().min(0, 'Stock cannot be negative').optional(),
-  mainImage: z.string().url().optional(),
-  images: z.array(z.string().url()).max(8).optional(),
+  mainImage: z.string().refine(
+    (val) => val.startsWith('/') || val.startsWith('http://') || val.startsWith('https://'),
+    'Main image must be a valid URL or path'
+  ).optional(),
+  images: z.array(z.string().refine(
+    (val) => val.startsWith('/') || val.startsWith('http://') || val.startsWith('https://'),
+    'Images must be valid URLs or paths'
+  )).max(8).optional(),
   material: z.string().max(100).optional(),
   color: z.string().max(50).optional(),
   dimensions: z.object({

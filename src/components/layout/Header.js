@@ -37,10 +37,10 @@ export default function Header() {
                 <Link href="/cart" className="text-sm uppercase tracking-wider text-sand-700 hover:text-primary-600 transition-colors font-medium">
                   Cart
                 </Link>
-                <Link href="/wishlist" className="text-sm uppercase tracking-wider text-sand-700 hover:text-primary-600 transition-colors font-medium">
+                <Link href="/account/wishlist" className="text-sm uppercase tracking-wider text-sand-700 hover:text-primary-600 transition-colors font-medium">
                   Wishlist
                 </Link>
-                <Link href="/orders" className="text-sm uppercase tracking-wider text-sand-700 hover:text-primary-600 transition-colors font-medium">
+                <Link href="/account/orders" className="text-sm uppercase tracking-wider text-sand-700 hover:text-primary-600 transition-colors font-medium">
                   Orders
                 </Link>
               </>

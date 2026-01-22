@@ -5,14 +5,19 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import { useToast } from '@/hooks/useToast';
+import { useAuth } from '@/hooks/useAuth';
 import { formatPrice } from '@/utils/helpers';
 
 export default function ProductDetailPage({ params }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { user } = useAuth();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
 
   useEffect(() => {
     fetchProduct();
@@ -34,6 +39,111 @@ export default function ProductDetailPage({ params }) {
       showToast('Failed to load product', 'error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAddToCart = async () => {
+    if (!user) {
+      showToast('Please login to add items to cart', 'error');
+      router.push('/login');
+      return;
+    }
+
+    if (quantity < 1) {
+      showToast('Please select a valid quantity', 'error');
+      return;
+    }
+
+    if (quantity > product.stock) {
+      showToast(`Only ${product.stock} items available`, 'error');
+      return;
+    }
+
+    setAddingToCart(true);
+
+    try {
+      const response = await fetch('/api/cart', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          productId: product._id,
+          quantity: quantity,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        showToast('Added to cart successfully', 'success');
+      } else {
+        showToast(data.error?.message || 'Failed to add to cart', 'error');
+      }
+    } catch (error) {
+      console.error('Add to cart error:', error);
+      showToast('Failed to add to cart', 'error');
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (!user) {
+      showToast('Please login to continue', 'error');
+      router.push('/login');
+      return;
+    }
+
+    if (quantity < 1) {
+      showToast('Please select a valid quantity', 'error');
+      return;
+    }
+
+    if (quantity > product.stock) {
+      showToast(`Only ${product.stock} items available`, 'error');
+      return;
+    }
+
+    setBuyingNow(true);
+
+    try {
+      const response = await fetch('/api/cart', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          productId: product._id,
+          quantity: quantity,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Redirect to cart/checkout
+        router.push('/cart');
+      } else {
+        showToast(data.error?.message || 'Failed to add to cart', 'error');
+        setBuyingNow(false);
+      }
+    } catch (error) {
+      console.error('Buy now error:', error);
+      showToast('Failed to process request', 'error');
+      setBuyingNow(false);
+    }
+  };
+
+  const incrementQuantity = () => {
+    if (quantity < product.stock) {
+      setQuantity(quantity + 1);
+    }
+  };
+
+  const decrementQuantity = () => {
+    if (quantity > 1) {
+      setQuantity(quantity - 1);
     }
   };
 
@@ -180,18 +290,100 @@ export default function ProductDetailPage({ params }) {
 
               {/* Short description */}
               {product.shortDescription && (
-                <p className="text-lg text-sand-600 mb-8">
+                <p className="text-lg text-sand-600 mb-6">
                   {product.shortDescription}
                 </p>
               )}
 
-              {/* Add to cart button (placeholder for future) */}
-              <button
-                disabled={!product.inStock}
-                className="btn-primary w-full mb-8"
-              >
-                {product.inStock ? 'Add to Cart' : 'Out of Stock'}
-              </button>
+              {/* Quantity selector and action buttons */}
+              {product.inStock ? (
+                <div className="space-y-4 mb-8">
+                  {/* Quantity selector */}
+                  <div>
+                    <label className="block text-sm font-medium text-sand-700 mb-2">
+                      Quantity
+                    </label>
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center border-2 border-sand-300 rounded-lg">
+                        <button
+                          onClick={decrementQuantity}
+                          disabled={quantity <= 1}
+                          className="px-4 py-3 text-sand-700 hover:bg-sand-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                          </svg>
+                        </button>
+                        <span className="px-6 py-3 text-sand-900 font-semibold min-w-[4rem] text-center border-x-2 border-sand-300">
+                          {quantity}
+                        </span>
+                        <button
+                          onClick={incrementQuantity}
+                          disabled={quantity >= product.stock}
+                          className="px-4 py-3 text-sand-700 hover:bg-sand-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                          </svg>
+                        </button>
+                      </div>
+                      {product.stock < 10 && (
+                        <span className="text-sm text-orange-600">
+                          Only {product.stock} left in stock
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Action buttons */}
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                      onClick={handleAddToCart}
+                      disabled={addingToCart || buyingNow}
+                      className="btn-secondary flex-1 flex items-center justify-center gap-2"
+                    >
+                      {addingToCart ? (
+                        <>
+                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-sand-900"></div>
+                          Adding...
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                          </svg>
+                          Add to Cart
+                        </>
+                      )}
+                    </button>
+                    <button
+                      onClick={handleBuyNow}
+                      disabled={addingToCart || buyingNow}
+                      className="btn-primary flex-1 flex items-center justify-center gap-2"
+                    >
+                      {buyingNow ? (
+                        <>
+                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                          Buy Now
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-8">
+                  <button disabled className="btn-primary w-full opacity-50 cursor-not-allowed">
+                    Out of Stock
+                  </button>
+                </div>
+              )}
 
               {/* Product details */}
               <div className="border-t border-sand-200 pt-8">

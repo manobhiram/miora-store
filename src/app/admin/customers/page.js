@@ -19,7 +19,7 @@ export default function AdminCustomersPage() {
       const data = await response.json();
 
       if (data.success) {
-        setCustomers(data.data || []);
+        setCustomers(data.data.customers || []);
       }
     } catch (error) {
       console.error('Error fetching customers:', error);

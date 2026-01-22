@@ -19,7 +19,7 @@ export default function AdminCategoriesPage() {
       const data = await response.json();
 
       if (data.success) {
-        setCategories(data.data || []);
+        setCategories(data.data.categories || []);
       }
     } catch (error) {
       console.error('Error fetching categories:', error);
