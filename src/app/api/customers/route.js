@@ -4,6 +4,8 @@ import User from '@/models/User';
 import { apiResponse } from '@/utils/helpers';
 import { USER_ROLES } from '@/utils/constants';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request) {
   try {
     await dbConnect();

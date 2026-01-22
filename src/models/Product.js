@@ -109,7 +109,7 @@ const ProductSchema = new mongoose.Schema(
 );
 
 // Indexes for better query performance
-ProductSchema.index({ slug: 1 });
+// Note: slug index is automatically created by unique: true
 ProductSchema.index({ category: 1 });
 ProductSchema.index({ isActive: 1 });
 ProductSchema.index({ isFeatured: 1 });

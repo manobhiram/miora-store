@@ -4,6 +4,8 @@ import User from '@/models/User';
 import { verifyToken } from '@/lib/auth';
 import { apiResponse } from '@/utils/helpers';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request) {
   try {
     // Get token from cookies

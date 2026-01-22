@@ -107,7 +107,7 @@ const OrderSchema = new mongoose.Schema(
 );
 
 // Indexes
-OrderSchema.index({ orderNumber: 1 });
+// Note: orderNumber index is automatically created by unique: true
 OrderSchema.index({ user: 1 });
 OrderSchema.index({ orderStatus: 1 });
 OrderSchema.index({ createdAt: -1 });
